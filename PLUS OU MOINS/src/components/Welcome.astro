@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Document</title>
+</head>
+<body>
+	<div class="game-container">
+    
+    <h1 class="game-title">🎯 Plus ou Moins</h1>
+    <p class="game-description">Devine le nombre secret entre 0 et 100 !</p>
+
+    <!-- Zone de message -->
+    <div class="message-box" id="message">Fais ta première proposition !</div>
+    
+    
+    <!-- Zone de saisie -->
+    <div class="input-group">
+      <input type="number" id="guessInput" class="guess-input" min="0" max="100" placeholder="0 - 100">
+      
+      
+      <button id="guessBtn" class="btn btn-primary">Deviner</button>
+      
+    </div>
+
+    <!-- Compteur de tentatives -->
+    <p class="attempts">Tentatives : <span id="attemptCount">0</span></p>
+    
+
+    <!-- Bouton rejouer (caché par défaut) -->
+    <button id="restartBtn" class="btn btn-success btn-restart">🔄 Rejouer</button>
+    
+   
+  </div>, 
+</body>
+<style>
+
+    /*# sourceMappingURL=style.css.map */
+
+/* =========================
+   VARIABLES & RESET
+   ========================= */
+
+:root {
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --bg: #0f172a;
+  --bg-card: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* =========================
+   CONTAINER PRINCIPAL
+   ========================= */
+
+.game-container {
+  background: var(--bg-card);
+  border-radius: 24px;
+  padding: 48px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+/* =========================
+   TITRE & DESCRIPTION
+   ========================= */
+
+.game-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--primary), #a855f7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.game-description {
+  color: var(--text-muted);
+  margin-bottom: 32px;
+  font-size: 1.1rem;
+}
+
+/* =========================
+   ZONE DE SAISIE
+   ========================= */
+
+.input-group {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.guess-input {
+  flex: 1;
+  padding: 16px 20px;
+  font-size: 1.25rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.guess-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+}
+
+.guess-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* =========================
+   BOUTONS
+   ========================= */
+
+.btn {
+  padding: 16px 32px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, var(--success), #16a34a);
+  color: white;
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* =========================
+   ZONE DE MESSAGE
+   ========================= */
+
+.message-box {
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  color: var(--text-muted);
+}
+
+.message-box.hint-higher {
+  border-color: var(--warning);
+  color: var(--warning);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.message-box.hint-lower {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.message-box.win {
+  border-color: var(--success);
+  color: var(--success);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+/* =========================
+   COMPTEUR DE TENTATIVES
+   ========================= */
+
+.attempts {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-top: 16px;
+}
+
+.attempts span {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* =========================
+   BOUTON REJOUER (caché par défaut)
+   ========================= */
+
+.btn-restart {
+  display: none;
+}
+
+.btn-restart.visible {
+  display: block;
+}
+
+/* =========================
+   ANIMATIONS (pour le niveau 2)
+   ========================= */
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.shake {
+  animation: shake 0.3s ease-in-out;
+}
+
+.pulse {
+  animation: pulse 0.5s ease-in-out;
+}
+
+</style>
+<script>
+
+// TODO: Génère un nombre aléatoire entre 0 et 100
+//
+// Indices :
+// - Math.random() donne un nombre décimal entre 0 et 1 (ex: 0.7342)
+// - Si tu multiplies par 101, tu obtiens un nombre entre 0 et 100.99...
+// - Math.floor() arrondit vers le bas (enlève les décimales)
+// - Combine ces 3 éléments !
+let secretNumber = Math.floor(Math.random() * 101);
+
+// Le nombre de tentatives du joueur (commence à 0)
+let attempts = 0;
+
+// Pour savoir si le jeu est terminé (true = terminé, false = en cours)
+let gameOver = false;
+
+// Affiche le nombre secret dans la console (pour tester)
+console.log("🤫 Le nombre secret est :", secretNumber);
+
+
+// ===== ÉLÉMENTS DU DOM =====
+
+// TODO: Récupère les éléments HTML avec document.getElementById()
+// Remplace les _____ par les IDs que tu as mis dans ton HTML
+
+const guessInput = document.getElementById("guessInput") as HTMLInputElement;   // L'input où on tape le nombre
+const guessBtn = document.getElementById("guessBtn") as HTMLButtonElement;     // Le bouton "Deviner"
+const restartBtn = document.getElementById("restartBtn") as HTMLButtonElement;   // Le bouton "Rejouer"
+const messageBox = document.getElementById("message") as HTMLElement;   // La zone de message
+const attemptCount = document.getElementById("attemptCount") as HTMLElement; // Le compteur de tentatives
+
+
+// ===== FONCTION DE VÉRIFICATION =====
+
+function checkGuess() {
+  // Si le jeu est terminé, on ne fait rien
+  if (gameOver) {
+    return;
+  }
+
+  // TODO: Récupère la valeur de l'input et convertis-la en nombre
+  // Indice: guessInput.value contient le texte tapé par l'utilisateur
+  // Indice: parseInt() convertit du texte en nombre entier
+  let playerGuess = parseInt(guessInput.value);
+
+  // Vérifie si le joueur a bien entré un nombre
+  if (isNaN(playerGuess)) {
+    messageBox.textContent = "Entre un nombre valide !";
+    return;
+  }
+
+  // On augmente le compteur de tentatives
+  attempts = attempts + 1;
+  attemptCount.textContent = String(attempts);
+
+  // TODO: Compare playerGuess avec secretNumber et affiche le bon message
+  //
+  // Si playerGuess < secretNumber → le joueur doit deviner PLUS GRAND
+  // Si playerGuess > secretNumber → le joueur doit deviner PLUS PETIT
+  // Sinon → le joueur a GAGNÉ !
+
+  if (playerGuess < secretNumber) {
+    // Le nombre proposé est trop petit
+    // TODO: Remplace _____ par le message à afficher (ex: "⬆️ Plus grand !")
+    messageBox.textContent = "⬆️ Plus grand !";
+    messageBox.className = "message-box hint-higher";
+  } 
+  else if (playerGuess > secretNumber) {
+    // Le nombre proposé est trop grand
+    // TODO: Remplace _____ par le message à afficher (ex: "⬇️ Plus petit !")
+    messageBox.textContent = "⬇️ Plus petit !";
+    messageBox.className = "message-box hint-lower";
+  } 
+  else {
+    // Gagné !
+    messageBox.textContent = "🎉 Bravo ! C'était bien " + secretNumber + " !";
+    messageBox.className = "message-box win";
+    
+    // Le jeu est terminé
+    gameOver = true;
+    
+    // On affiche le bouton rejouer
+    restartBtn.classList.add("visible");
+    
+    // On désactive l'input et le bouton deviner
+    guessInput.disabled = true;
+    guessBtn.disabled = true;
+  }
+}
+
+
+// ===== ÉVÉNEMENTS =====
+
+// TODO: Quand on clique sur le bouton "Deviner", on appelle checkGuess()
+// Remplace _____ par le nom de la fonction à appeler
+guessBtn.addEventListener("click", checkGuess);
+
+// BONUS: Quand on appuie sur Entrée dans l'input, on appelle aussi checkGuess()
+guessInput.addEventListener("keypress", function(event) {
+  if (event.key === "Enter") {
+    checkGuess();
+  }
+});
+
+
+// ===== FONCTION REJOUER =====
+
+function restartGame() {
+  // TODO: Génère un nouveau nombre secret (comme à l'étape 3.1)
+  secretNumber = Math.floor(Math.random() * 101);
+  
+  // TODO: Remet le compteur de tentatives à 0
+  attempts = 0;
+  attemptCount.textContent = String(attempts);  // On affiche la nouvelle valeur de attempts
+  
+  // TODO: Remet gameOver à false (le jeu n'est plus terminé)
+  gameOver = false;
+  
+  // Réinitialise l'affichage
+  messageBox.textContent = "Fais ta première proposition !";
+  messageBox.className = "message-box";
+  
+  // Réactive l'input et le bouton
+  guessInput.disabled = false;
+  guessBtn.disabled = false;
+  guessInput.value = "";
+  guessInput.focus();
+  
+  // Cache le bouton rejouer
+  restartBtn.classList.remove("visible");
+  
+  // Affiche le nouveau nombre secret dans la console (pour tester)
+  console.log("🤫 Nouveau nombre secret :", secretNumber);
+}
+
+// TODO: Ajoute un événement click sur le bouton rejouer
+// (même principe qu'à l'étape 3.4)
+restartBtn.addEventListener("click", restartGame);
+</script>
+</html>
